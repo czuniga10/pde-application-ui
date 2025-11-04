@@ -99,7 +99,15 @@ export default [
     },
   },
   {
-    ignores: ['.next/**', 'node_modules/**', 'out/**', 'build/**', 'coverage/**', 'next.config.js'],
+    ignores: [
+      '.next/**',
+      'node_modules/**',
+      'out/**',
+      'build/**',
+      'coverage/**',
+      'next.config.js',
+      'commitlint.config.js',
+    ],
   },
   eslintConfigPrettier, // Must be last to override formatting rules
 ]
