@@ -1,0 +1,23 @@
+name: Deploy Feature
+
+on:
+  push:
+    branches:
+      - bug/**
+      - dependabot/**
+      - feature/**
+      - revert-*/**
+
+jobs:
+  build-deploy:
+    name: Build and Deploy Feature Branch
+    uses: chghealthcare/chg-node-workflow-library/.github/workflows/node-build-deploy.yaml@v2
+    secrets: inherit
+    with:
+      environment: 'feature'
+      helmAtomic: false
+      helmValuesFiles: 'values/values-feature.yaml'
+      helmChartVersion: '1.20.3'
+      releaseName: 'pde-application-ui'
+      imageName: 'pde-application-ui'
+      projectName: 'pde-application-ui'

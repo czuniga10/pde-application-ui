@@ -9,31 +9,39 @@ A modern React application built with Next.js 16, JavaScript, and Tailwind CSS 4
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com) (without PostCSS)
 - **Development:** Turbopack for blazing-fast HMR
 - **React:** 19.2.0
-- **Code Quality:** ESLint
+- **Testing:** Vitest with React Testing Library
+- **Code Quality:** ESLint, Prettier, Husky
 
 ## Getting Started
 
 ### Prerequisites
 
-- Node.js 18+
-- npm or yarn
+- Node.js 18+ (recommend 20.x)
+- npm 9+
 
 ### Installation
 
 1. Clone the repository:
+
 ```bash
 git clone [repository-url]
 cd pde-application-ui
 ```
 
 2. Install dependencies:
+
 ```bash
-npm install
+npm ci
 ```
 
-### Development
+3. Set up environment variables:
 
-Run the development server:
+```bash
+cp .env.example .env.local
+# Edit .env.local with your configuration
+```
+
+4. Run development server:
 
 ```bash
 npm run dev
@@ -41,62 +49,162 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-The development server uses **Turbopack** for lightning-fast hot module replacement. Changes to your code will be reflected instantly in the browser.
-
 ## Project Structure
 
 ```
 pde-application-ui/
-├── app/
-│   ├── layout.js      # Root layout component
-│   ├── page.js        # Home page component
-│   └── globals.css    # Global styles with Tailwind CSS
-├── public/            # Static assets
-├── .gitignore
+├── src/
+│   ├── app/              # Next.js App Router pages and layouts
+│   │   ├── layout.js     # Root layout component
+│   │   ├── page.js       # Home page component
+│   │   └── globals.css   # Global styles with Tailwind CSS
+│   ├── components/       # Reusable React components
+│   ├── hooks/           # Custom React hooks
+│   ├── lib/             # Utility functions and helpers
+│   └── api/             # API utilities and services
+├── public/              # Static assets
+├── test/               # Test configuration and utilities
+├── .github/
+│   └── workflows/      # GitHub Actions CI/CD pipelines
+├── docs/
+│   └── decisions/      # Architecture decision records
+├── .env.example        # Environment variables template
+├── .husky/            # Git hooks configuration
+├── .prettierrc        # Prettier code formatting config
+├── eslint.config.mjs  # ESLint configuration
+├── jsconfig.json      # JavaScript path aliases
 ├── next.config.js     # Next.js configuration
+├── vitest.config.js   # Vitest testing configuration
 ├── package.json       # Dependencies and scripts
+├── CONTRIBUTING.md    # Contribution guidelines
 └── README.md         # This file
 ```
 
 ## Available Scripts
 
-- `npm run dev` - Start development server with Turbopack
+### Development
+
+- `npm run dev` - Start development server with Turbopack (port 3000)
 - `npm run build` - Build for production (uses Webpack)
 - `npm start` - Start production server
-- `npm run lint` - Run ESLint
 
-## Styling
+### Testing
 
-This project uses **Tailwind CSS 4** with its new architecture:
-- No PostCSS configuration needed
-- Native CSS imports with `@import "tailwindcss"`
-- Built-in dark mode support
-- Dynamic utility generation at runtime
+- `npm test` - Run tests with Vitest
+- `npm run test:watch` - Run tests in watch mode
+- `npm run test:coverage` - Generate test coverage report
 
-Edit `app/globals.css` to customize global styles and CSS variables.
+### Code Quality
 
-## Key Features
+- `npm run lint` - Run ESLint to check code quality
+- `npm run lint:fix` - Auto-fix ESLint issues
+- `npm run prettier:check` - Check code formatting
+- `npm run prettier:write` - Auto-format code
 
-- ⚡ **Turbopack** - Up to 10x faster development builds
-- 🎨 **Tailwind CSS 4** - Modern CSS framework without PostCSS
-- 📱 **Responsive** - Mobile-first design approach
-- 🌙 **Dark Mode** - System preference detection
-- 🚀 **App Router** - Next.js 14+ routing system
-- 📦 **Optimized** - Automatic code splitting and optimization
+### Analysis
 
-## Development Notes
+- `npm run analyze` - Analyze bundle size with @next/bundle-analyzer
 
-- Edit `app/page.js` to modify the home page
-- The layout in `app/layout.js` wraps all pages
-- Tailwind utilities are available throughout the application
-- Production builds automatically fall back to Webpack
+## Environment Variables
 
-## Learn More
+Configuration is managed through environment variables. See `.env.example` for available options:
 
-- [Next.js Documentation](https://nextjs.org/docs) - Learn about Next.js features
-- [Tailwind CSS v4 Docs](https://tailwindcss.com/docs) - Styling reference
-- [React Documentation](https://react.dev) - React concepts and APIs
+| Variable                        | Description                                  | Default                   |
+| ------------------------------- | -------------------------------------------- | ------------------------- |
+| `NEXT_PUBLIC_APP_NAME`          | Application name                             | PDE Application UI        |
+| `NEXT_PUBLIC_APP_ENV`           | Environment (development/staging/production) | development               |
+| `NEXT_PUBLIC_API_URL`           | Public API endpoint                          | http://localhost:3000/api |
+| `API_BASE_URL`                  | Backend API URL (server-side only)           | http://localhost:8080     |
+| `NEXT_PUBLIC_FEATURE_AUTH`      | Enable authentication features               | false                     |
+| `NEXT_PUBLIC_FEATURE_ANALYTICS` | Enable analytics                             | false                     |
+
+Variables prefixed with `NEXT_PUBLIC_` are available in the browser.
+
+## Development Workflow
+
+### Path Aliases
+
+The project uses path aliases for cleaner imports:
+
+```javascript
+import Button from '@components/Button'
+import useAuth from '@hooks/useAuth'
+import { formatDate } from '@lib/utils'
+```
+
+Configured in `jsconfig.json`:
+
+- `@components` → `src/components`
+- `@hooks` → `src/hooks`
+- `@lib` → `src/lib`
+- `@api` → `src/api`
+- `@app` → `src/app`
+
+### Code Standards
+
+- **ESLint** enforces code quality with React and accessibility rules
+- **Prettier** ensures consistent formatting (no semicolons, single quotes)
+- **Complexity limit** of 7 for functions
+- **Husky** pre-commit hooks run linting on staged files
+
+### Testing Strategy
+
+- Unit tests with Vitest and React Testing Library
+- Test files use `.test.js` or `.spec.js` suffix
+- Tests located next to source files
+- Coverage reports available via `npm run test:coverage`
+
+## Deployment
+
+Deployment is automated via GitHub Actions:
+
+### Environments
+
+- **Feature branches** → Feature environment
+- **Main branch** → Dev → Stage → Prod (sequential)
+
+### CI/CD Pipeline
+
+- Triggered on push to feature branches and main
+- Runs lint, test, and build steps
+- Uses CHG platform workflow library
+- Artifacts retained for 30 days
+
+## Performance
+
+### Build Optimization
+
+- **Turbopack** in development for fast HMR
+- **Webpack** in production with optimizations
+- Source maps enabled in development, disabled in production
+- Bundle analyzer available for size optimization
+
+### Bundle Size
+
+- Target: <500KB initial load
+- Monitor with `npm run analyze`
+- Code splitting handled automatically by Next.js
+
+## Contributing
+
+Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for details on:
+
+- Branch naming conventions
+- Commit message format
+- Pull request process
+- Code review guidelines
+
+## Architecture Decisions
+
+See `/docs/decisions` for architecture decision records (ADRs) documenting key technical choices.
+
+## Support
+
+For questions or issues:
+
+- Open a GitHub issue
+- Contact the PDE team
 
 ## License
 
-[Add your license here]
+[Specify your license here]

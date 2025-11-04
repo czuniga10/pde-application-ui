@@ -1,0 +1,48 @@
+name: Build and Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-deploy-dev:
+    name: Build and Deploy to Dev
+    uses: chghealthcare/chg-node-workflow-library/.github/workflows/node-build-deploy.yaml@v2
+    secrets: inherit
+    with:
+      environment: 'dev'
+      helmAtomic: true
+      helmChartVersion: '1.20.3'
+      helmValuesFiles: 'values/values-dev.yaml'
+      releaseName: 'pde-application-ui'
+      imageName: 'pde-application-ui'
+      projectName: 'pde-application-ui'
+
+  build-deploy-stage:
+    name: Build and Deploy to Stage
+    needs: build-deploy-dev
+    uses: chghealthcare/chg-node-workflow-library/.github/workflows/node-build-deploy.yaml@v2
+    secrets: inherit
+    with:
+      environment: 'stage'
+      helmAtomic: true
+      helmChartVersion: '1.20.3'
+      helmValuesFiles: 'values/values-stage.yaml'
+      releaseName: 'pde-application-ui'
+      imageName: 'pde-application-ui'
+      projectName: 'pde-application-ui'
+
+  build-deploy-prod:
+    name: Build and Deploy to Prod
+    needs: build-deploy-stage
+    uses: chghealthcare/chg-node-workflow-library/.github/workflows/node-build-deploy.yaml@v2
+    secrets: inherit
+    with:
+      environment: 'prod'
+      helmAtomic: true
+      helmChartVersion: '1.20.3'
+      helmValuesFiles: 'values/values-prod.yaml'
+      releaseName: 'pde-application-ui'
+      imageName: 'pde-application-ui'
+      projectName: 'pde-application-ui'

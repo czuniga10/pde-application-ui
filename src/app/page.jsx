@@ -4,5 +4,5 @@ export default function Home() {
       <h1 className="text-2xl font-bold">Welcome to PDE Application UI</h1>
       <p className="mt-4 text-gray-600">Start building your application here.</p>
     </main>
-  );
+  )
 }

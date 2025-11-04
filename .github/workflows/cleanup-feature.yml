@@ -1,0 +1,15 @@
+name: Cleanup on Branch Delete or PR Close
+
+on:
+  delete:
+
+jobs:
+  cleanup:
+    name: Cleanup Resources
+    uses: chghealthcare/chg-node-workflow-library/.github/workflows/node-nonprod-cleanup.yaml@v2
+    concurrency: ${{ github.repository }}
+    with:
+      branchName: ${{ github.event_name == 'delete' && github.event.ref || github.head_ref }}
+      repoName: ${{ github.repository }}
+      environment: feature
+    secrets: inherit
